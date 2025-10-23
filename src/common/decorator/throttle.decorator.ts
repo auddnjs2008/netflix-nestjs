@@ -1,3 +1,6 @@
-import {Reflector} from "@nestjs/core";
+import { Reflector } from '@nestjs/core';
 
-export const Throttle = Reflector.createDecorator<{count:number, unit:'minute' | 'hour'}>();
+export const Throttle = Reflector.createDecorator<{
+  count: number;
+  unit: 'minute' | 'hour';
+}>();

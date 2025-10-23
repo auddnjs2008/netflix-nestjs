@@ -1,40 +1,40 @@
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from "@nestjs/common";
-import { Observable, tap,catchError } from "rxjs";
-import { DataSource } from "typeorm";
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Observable, tap, catchError } from 'rxjs';
+import { DataSource } from 'typeorm';
 
 @Injectable()
-export class TransactionInterceptor implements NestInterceptor{
-    
-    constructor(
-        private readonly dataSource: DataSource
-    ){}
-    
-    
-    async intercept(context: ExecutionContext, next: CallHandler<any>): Promise<Observable<any>> {
-        const req = context.switchToHttp().getRequest();
+export class TransactionInterceptor implements NestInterceptor {
+  constructor(private readonly dataSource: DataSource) {}
 
-        const qr = this.dataSource.createQueryRunner();
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler<any>,
+  ): Promise<Observable<any>> {
+    const req = context.switchToHttp().getRequest();
 
-        await qr.connect();
-        await qr.startTransaction();
+    const qr = this.dataSource.createQueryRunner();
 
-        req.queryRunner = qr;
+    await qr.connect();
+    await qr.startTransaction();
 
-        return next.handle()
-        .pipe(
-            catchError(
-                async (e) => {
-                    await qr.rollbackTransaction();
-                    await qr.release();
+    req.queryRunner = qr;
 
-                    throw e;
-                }
-            ),
-            tap(async ()=>{
+    return next.handle().pipe(
+      catchError(async (e) => {
+        await qr.rollbackTransaction();
+        await qr.release();
 
-                await qr.commitTransaction();
-                await qr.release();
-            })
-        )
-    }
+        throw e;
+      }),
+      tap(async () => {
+        await qr.commitTransaction();
+        await qr.release();
+      }),
+    );
+  }
 }

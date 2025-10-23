@@ -9,12 +9,13 @@ import { JwtStrategy } from './strategy/jwt.strategy';
 import { UserModule } from 'src/user/user.module';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([User]),
-  JwtModule.register({}),
-  UserModule,
-],
+  imports: [
+    TypeOrmModule.forFeature([User]),
+    JwtModule.register({}),
+    UserModule,
+  ],
   controllers: [AuthController],
-  providers: [AuthService,LocalStrategy,JwtStrategy],
-  exports:[AuthService, JwtModule]
+  providers: [AuthService, LocalStrategy, JwtStrategy],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

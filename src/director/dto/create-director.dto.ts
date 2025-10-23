@@ -1,14 +1,14 @@
 import { IsDate, IsDateString, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateDirectorDto {
-    @IsNotEmpty()
-    @IsString()    
-    name:string;
-    
-    @IsNotEmpty()
-    @IsDate()
-    dob:Date;
-    
-    @IsNotEmpty()
-    nationality:string;
+  @IsNotEmpty()
+  @IsString()
+  name: string;
+
+  @IsNotEmpty()
+  @IsDate()
+  dob: Date;
+
+  @IsNotEmpty()
+  nationality: string;
 }

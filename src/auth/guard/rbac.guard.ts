@@ -1,45 +1,31 @@
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
-import { Observable } from "rxjs";
-import { Role } from "src/user/entities/user.entity";
-import { RBAC } from "../decorator/rbac.decorator";
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { Observable } from 'rxjs';
+import { Role } from 'src/user/entities/user.entity';
+import { RBAC } from '../decorator/rbac.decorator';
 
 @Injectable()
-export class RBAGuard implements CanActivate{
+export class RBAGuard implements CanActivate {
+  userRole = ['admin', 'paidUser', 'user'];
 
-    userRole =['admin' ,'paidUser', 'user'];
+  constructor(private readonly reflector: Reflector) {}
 
-    constructor(
-        private readonly reflector:Reflector
-    ){
+  canActivate(context: ExecutionContext): boolean {
+    const role = this.reflector.get(RBAC, context.getHandler());
 
+    //Role Enum에 해당되는 값이 데코레이터에 들어가는지 확인하기!
+    if (!Object.values(Role).includes(role)) {
+      return true;
     }
 
+    const request = context.switchToHttp().getRequest();
 
-    canActivate(context: ExecutionContext):boolean{
-    
-      const role = this.reflector.get(RBAC,context.getHandler());
+    const user = request.user;
 
-      //Role Enum에 해당되는 값이 데코레이터에 들어가는지 확인하기!
-      if(!Object.values(Role).includes(role)){
-        return true;
-      }
-
-     
-      
-      const request =context.switchToHttp().getRequest();
-
-      const user = request.user;
-
-    
-      if(!user){
-        return false;
-      }
-      console.log(user.role,role);
-      return user.role <= role;
-    
-    
+    if (!user) {
+      return false;
     }
-
-
+    console.log(user.role, role);
+    return user.role <= role;
+  }
 }

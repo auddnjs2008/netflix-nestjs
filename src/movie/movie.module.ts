@@ -10,20 +10,20 @@ import { CommonModule } from 'src/common/common.module';
 import { MulterModule } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { join } from 'path';
-import {v4} from 'uuid'
+import { v4 } from 'uuid';
 import { User } from 'src/user/entities/user.entity';
 import { MovieUserLike } from './entity/movie-user-like.entity';
 import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
-  imports:[
+  imports: [
     TypeOrmModule.forFeature([
       Movie,
       MovieUserLike,
       MovieDetail,
       Director,
       Genre,
-      User
+      User,
     ]),
     CommonModule,
 
@@ -42,10 +42,9 @@ import { CacheModule } from '@nestjs/cache-manager';
     //       cb(null,`${v4()}_${Date.now()}.${extension}`);
     //     }
     //   })
-    // })    
-
+    // })
   ],
-  controllers: [ MovieController],
+  controllers: [MovieController],
   providers: [MovieService],
 })
 export class MovieModule {}

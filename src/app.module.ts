@@ -1,9 +1,14 @@
-import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  RequestMethod,
+} from '@nestjs/common';
 import { MovieModule } from './movie/movie.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import * as Joi from "joi";
-import {  Movie } from './movie/entity/movie.entity';
+import * as Joi from 'joi';
+import { Movie } from './movie/entity/movie.entity';
 import { MovieDetail } from './movie/entity/movieDetail.entity';
 import { DirectorModule } from './director/director.module';
 import { Director } from './director/entity/director.entity';
@@ -18,91 +23,101 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthGuard } from './auth/guard/auth.guard';
 import { RBAGuard } from './auth/guard/rbac.guard';
 import { ResponseTimeInterceptor } from './common/interceptor/response-time.interceptor';
-import { ForbiddenExceptionFilter } from './common/filter/forbidden.filter';
+
 import { QueryFailedExceptionFilter } from './common/filter/query-failed.filter';
-import { MulterModule } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import {join} from 'path';
+
+import { join } from 'path';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { MovieUserLike } from './movie/entity/movie-user-like.entity';
 import { CacheModule } from '@nestjs/cache-manager';
 import { ThrottleInterceptor } from './common/interceptor/throttle.interceptor';
 import { ScheduleModule } from '@nestjs/schedule';
 import { WinstonModule } from 'nest-winston';
-import * as winston from 'winston'
-import { UserService } from './user/user.service';
+import * as winston from 'winston';
+
+import { ChatModule } from './chat/chat.module';
+import { Chat } from './chat/entity/chat.entity';
+import { ChatRoom } from './chat/entity/chat-room.entity';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal:true,
-      envFilePath:process.env.NODE_ENV === 'test' ? 'test.env' : '.env',
+      isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'test' ? 'test.env' : '.env',
       validationSchema: Joi.object({
-        ENV : Joi.string().valid('test','dev','prod').required(), 
-        DB_TYPE : Joi.string().valid('postgres').required(),
-        DB_HOST : Joi.string().required(),
-        DB_PORT :  Joi.number().required(),        
-        DB_USERNAME : Joi.string().required(),
-        DB_PASSWORD : Joi.string().required(),
-        DB_DATABASE : Joi.string().required(),
+        ENV: Joi.string().valid('test', 'dev', 'prod').required(),
+        DB_TYPE: Joi.string().valid('postgres').required(),
+        DB_HOST: Joi.string().required(),
+        DB_PORT: Joi.number().required(),
+        DB_USERNAME: Joi.string().required(),
+        DB_PASSWORD: Joi.string().required(),
+        DB_DATABASE: Joi.string().required(),
         HASH_ROUNDS: Joi.number().required(),
-        ACCESS_TOKEN_SECRET:Joi.string().required(),
-        REFRESH_TOKEN_SECRET:Joi.string().required()
-      })
+        ACCESS_TOKEN_SECRET: Joi.string().required(),
+        REFRESH_TOKEN_SECRET: Joi.string().required(),
+      }),
     }),
     TypeOrmModule.forRootAsync({
-      useFactory: (configService:ConfigService) => ({
-          type: configService.get<string>(envVariableKeys.dbType) as 'postgres',
-          host: configService.get<string>(envVariableKeys.dbHost),
-          port: configService.get<number>(envVariableKeys.dbPort),
-          username:configService.get<string>(envVariableKeys.dbUsername),
-          password:configService.get<string>(envVariableKeys.dbPassword),
-          database:configService.get<string>(envVariableKeys.dbDatabase),
-          entities:[
-            Movie,
-            MovieDetail,
-            MovieUserLike,
-            Director,
-            Genre,
-            User
-          ],
-          synchronize:true,
+      useFactory: (configService: ConfigService) => ({
+        type: configService.get<string>(envVariableKeys.dbType) as 'postgres',
+        host: configService.get<string>(envVariableKeys.dbHost),
+        port: configService.get<number>(envVariableKeys.dbPort),
+        username: configService.get<string>(envVariableKeys.dbUsername),
+        password: configService.get<string>(envVariableKeys.dbPassword),
+        database: configService.get<string>(envVariableKeys.dbDatabase),
+        entities: [
+          Movie,
+          MovieDetail,
+          MovieUserLike,
+          Director,
+          Genre,
+          User,
+          Chat,
+          ChatRoom,
+        ],
+        synchronize: true,
       }),
-      inject:[ConfigService]
+      inject: [ConfigService],
     }),
     ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(),'public'),
-      serveRoot: '/public/'
+      rootPath: join(process.cwd(), 'public'),
+      serveRoot: '/public/',
     }),
     CacheModule.register({
-      ttl:0,
-      isGlobal:true
+      ttl: 0,
+      isGlobal: true,
     }),
     ScheduleModule.forRoot(),
     WinstonModule.forRoot({
-      level :'debug',
-      transports:[
+      level: 'debug',
+      transports: [
         new winston.transports.Console({
           format: winston.format.combine(
             winston.format.colorize({
-              all:true
+              all: true,
             }),
             winston.format.timestamp(),
-            winston.format.printf(info => `${info.timestamp} ${info.context} ${info.level} ${info.message}`)
-          )
+            winston.format.printf(
+              (info) =>
+                `${info.timestamp} ${info.context} ${info.level} ${info.message}`,
+            ),
+          ),
         }),
         new winston.transports.File({
-          dirname: join(process.cwd(),'logs'),
-          filename:'logs.log',
-          format:winston.format.combine(
+          dirname: join(process.cwd(), 'logs'),
+          filename: 'logs.log',
+          format: winston.format.combine(
             // winston.format.colorize({
             //   all:true
             // }),
             winston.format.timestamp(),
-            winston.format.printf(info => `${info.timestamp} ${info.context} ${info.level} ${info.message}`)
-          )
-        })
-      ]
+            winston.format.printf(
+              (info) =>
+                `${info.timestamp} ${info.context} ${info.level} ${info.message}`,
+            ),
+          ),
+        }),
+      ],
     }),
     MovieModule,
 
@@ -113,45 +128,50 @@ import { UserService } from './user/user.service';
     AuthModule,
 
     UserModule,
+
+    ChatModule,
   ],
-  providers:[
+  providers: [
     {
-      provide:APP_GUARD,
-      useClass: AuthGuard
+      provide: APP_GUARD,
+      useClass: AuthGuard,
     },
     {
-      provide:APP_GUARD,
-      useClass:RBAGuard
+      provide: APP_GUARD,
+      useClass: RBAGuard,
     },
     {
-      provide:APP_INTERCEPTOR,
-      useClass: ResponseTimeInterceptor
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseTimeInterceptor,
     },
     // {
     //   provide:APP_FILTER,
     //   useClass:ForbiddenExceptionFilter
     // },
     {
-      provide:APP_FILTER,
-      useClass:QueryFailedExceptionFilter
+      provide: APP_FILTER,
+      useClass: QueryFailedExceptionFilter,
     },
     {
-      provide:APP_INTERCEPTOR,
-      useClass:ThrottleInterceptor
-    }
-  ]
-
+      provide: APP_INTERCEPTOR,
+      useClass: ThrottleInterceptor,
+    },
+  ],
 })
 export class AppModule implements NestModule {
-   configure(consumer: MiddlewareConsumer) {
-     consumer.apply(
-      BearerTokenMiddleware,
-     ).exclude({
-      path:'auth/login',
-      method:RequestMethod.POST,
-     },{
-      path:'auth/register',
-      method:RequestMethod.POST,
-     }).forRoutes('*')
-   }
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(BearerTokenMiddleware)
+      .exclude(
+        {
+          path: 'auth/login',
+          method: RequestMethod.POST,
+        },
+        {
+          path: 'auth/register',
+          method: RequestMethod.POST,
+        },
+      )
+      .forRoutes('*');
+  }
 }
