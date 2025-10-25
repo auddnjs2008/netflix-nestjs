@@ -9,6 +9,7 @@ import { TasksService } from './tasks.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Movie } from 'src/movie/entity/movie.entity';
 import { DefaultLogger } from './logger/default.logger';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -29,6 +30,17 @@ import { DefaultLogger } from './logger/default.logger';
       }),
     }),
     TypeOrmModule.forFeature([Movie]),
+    BullModule.forRoot({
+      connection: {
+        host: 'redis-12162.c340.ap-northeast-2-1.ec2.redns.redis-cloud.com',
+        port: 12162,
+        username: 'default',
+        password: 'llldmNRKEY7KiPT7mu6QAQ7K3FyS3xJq',
+      },
+    }),
+    BullModule.registerQueue({
+      name: 'thumbnail-generation',
+    }),
   ],
   controllers: [CommonController],
   providers: [CommonService, TasksService, DefaultLogger],

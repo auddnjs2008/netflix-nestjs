@@ -1,3 +1,4 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import {
   BadRequestException,
   Controller,
@@ -7,10 +8,16 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Queue } from 'bullmq';
 
 @Controller('common')
 @ApiBearerAuth()
 export class CommonController {
+  constructor(
+    @InjectQueue('thumbnail-generation')
+    private readonly thumnailQueue: Queue,
+  ) {}
+
   @Post('video')
   @UseInterceptors(
     FileInterceptor('video', {
@@ -30,7 +37,16 @@ export class CommonController {
       },
     }),
   )
-  createVideo(@UploadedFile() movie: Express.Multer.File) {
+  async createVideo(@UploadedFile() movie: Express.Multer.File) {
+    if (!movie) {
+      throw new BadRequestException('비디오 파일이 업로드되지 않았습니다.');
+    }
+
+    await this.thumnailQueue.add('thumbnail', {
+      videoId: movie.filename, // fieldname 대신 filename 사용
+      videoPath: movie.path,
+    });
+
     return {
       fileName: movie.filename,
     };

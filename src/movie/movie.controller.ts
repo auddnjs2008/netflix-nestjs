@@ -10,38 +10,19 @@ import {
   UseInterceptors,
   ClassSerializerInterceptor,
   ParseIntPipe,
-  BadRequestException,
-  NotFoundException,
-  ParseFloatPipe,
-  ParseBoolPipe,
-  ParseArrayPipe,
-  ParseUUIDPipe,
-  ParseEnumPipe,
-  DefaultValuePipe,
-  Request,
-  UseGuards,
-  UploadedFile,
-  UploadedFiles,
-  Version,
-  VERSION_NEUTRAL,
+  Req,
 } from '@nestjs/common';
 import { MovieService } from './movie.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
-import { MovieTitleValidationPipe } from './pipe/movie-title-validation.pipe';
-import { AuthGuard } from 'src/auth/guard/auth.guard';
+
 import { Public } from 'src/auth/decorator/public.decorator';
 import { RBAC } from 'src/auth/decorator/rbac.decorator';
 import { Role } from 'src/user/entities/user.entity';
 import { GetMoviesDto } from './dto/get-movies.dto';
-import { CacheInterceptor } from 'src/common/interceptor/cache.interceptor';
+
 import { TransactionInterceptor } from 'src/common/interceptor/transaction.interceptor';
-import {
-  FileFieldsInterceptor,
-  FileInterceptor,
-  FilesInterceptor,
-} from '@nestjs/platform-express';
-import { MovieFilePipe } from './pipe/movie-file.pipe';
+
 import { UserId } from 'src/user/decorator/user-id.decorator';
 import { QueryRunner } from 'src/common/decorator/querry-runner.decorator';
 import { QueryRunner as QR } from 'typeorm';
@@ -82,19 +63,29 @@ export class MovieController {
     return this.movieService.findAll(dto, userId);
   }
 
+  /// /movie/asdfasdf => 다 걸린다.
+  @Get(':id')
+  @Public()
+  getMovie(@Param('id', ParseIntPipe) id: number, @Req() request: any) {
+    const session = request.session;
+
+    const movieCount = session.movieCount ?? {};
+
+    request.session.movieCount = {
+      ...movieCount,
+      [id]: movieCount[id] ? movieCount[id] + 1 : 1,
+    };
+
+    console.log(session);
+    return this.movieService.findOne(id);
+  }
+
   @Get('recent')
   @UseInterceptors(CI)
   @CacheKey('getMoviesRecent')
   @CacheTTL(1000)
   getMoviesRecent() {
     return this.movieService.findRecent();
-  }
-
-  /// /movie/asdfasdf => 다 걸린다.
-  @Get(':id')
-  @Public()
-  getMovie(@Param('id', ParseIntPipe) id: number) {
-    return this.movieService.findOne(id);
   }
 
   @Post()
