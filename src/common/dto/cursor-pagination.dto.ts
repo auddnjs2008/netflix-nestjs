@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsArray, IsIn, IsInt, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsInt, IsOptional, IsString } from 'class-validator';
 
 export class CursorPaginationDto {
   @IsString()
@@ -32,5 +32,5 @@ export class CursorPaginationDto {
     description: '가져올 데이터 개수',
     example: 5,
   })
-  take: number = 5;
+  take: number = 2;
 }

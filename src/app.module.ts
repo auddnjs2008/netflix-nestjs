@@ -53,6 +53,7 @@ import { WorkerModule } from './worker/worker.module';
         DB_USERNAME: Joi.string().required(),
         DB_PASSWORD: Joi.string().required(),
         DB_DATABASE: Joi.string().required(),
+        DB_URL: Joi.string().required(),
         HASH_ROUNDS: Joi.number().required(),
         ACCESS_TOKEN_SECRET: Joi.string().required(),
         REFRESH_TOKEN_SECRET: Joi.string().required(),
@@ -60,12 +61,13 @@ import { WorkerModule } from './worker/worker.module';
     }),
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
+        url: configService.get<string>(envVariableKeys.dbUrl),
         type: configService.get<string>(envVariableKeys.dbType) as 'postgres',
-        host: configService.get<string>(envVariableKeys.dbHost),
-        port: configService.get<number>(envVariableKeys.dbPort),
-        username: configService.get<string>(envVariableKeys.dbUsername),
-        password: configService.get<string>(envVariableKeys.dbPassword),
-        database: configService.get<string>(envVariableKeys.dbDatabase),
+        // host: configService.get<string>(envVariableKeys.dbHost),
+        // port: configService.get<number>(envVariableKeys.dbPort),
+        // username: configService.get<string>(envVariableKeys.dbUsername),
+        // password: configService.get<string>(envVariableKeys.dbPassword),
+        // database: configService.get<string>(envVariableKeys.dbDatabase),
         entities: [
           Movie,
           MovieDetail,
